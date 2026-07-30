@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Casino Roulette – Anmeldung</title>
+<style>
+  :root {
+    --gold: #d4af37;
+    --felt-dark: #04270f;
+    --felt-light: #0a4d23;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: radial-gradient(circle at center, var(--felt-light) 0%, var(--felt-dark) 70%, #010e05 100%);
+    color: var(--gold);
+  }
+
+  .login-box {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 320px;
+    padding: 30px 34px;
+    background: rgba(0,0,0,0.25);
+    border: 3px solid var(--gold);
+    border-radius: 10px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.6);
+  }
+
+  h1 {
+    margin: 0 0 4px;
+    font-size: 26px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(212,175,55,0.8);
+  }
+
+  label {
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  input[type="text"] {
+    font-family: inherit;
+    font-size: 16px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--gold);
+    background: #0d0d0d;
+    color: var(--gold);
+  }
+
+  input[type="text"]:focus {
+    outline: none;
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  button {
+    flex: 1;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 1px;
+    padding: 10px 0;
+    border-radius: 20px;
+    border: 2px solid var(--gold);
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+
+  #login-btn {
+    background: linear-gradient(145deg, #b3122a, #7a0d1c);
+    color: var(--gold);
+  }
+
+  #create-btn {
+    background: transparent;
+    color: var(--gold);
+  }
+
+  #message {
+    min-height: 20px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  #message.error { color: #ff7676; }
+  #message.success { color: #9dffab; }
+</style>
+</head>
+<body>
+
+  <div class="login-box">
+    <h1>Roulette Login</h1>
+    <div>
+      <label for="username">Benutzername</label>
+      <input type="text" id="username" list="known-users" autocomplete="off" placeholder="z.B. Alex">
+      <datalist id="known-users"></datalist>
+    </div>
+    <div class="actions">
+      <button id="login-btn">Anmelden</button>
+      <button id="create-btn">Neu erstellen</button>
+    </div>
+    <div id="message"></div>
+  </div>
+
+<script src="database.js"></script>
+<script>
+  const usernameInput = document.getElementById('username');
+  const knownUsers = document.getElementById('known-users');
+  const messageEl = document.getElementById('message');
+
+  RouletteDB.getAllUsernames().forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    knownUsers.appendChild(opt);
+  });
+
+  function showMessage(text, type) {
+    messageEl.textContent = text;
+    messageEl.className = type;
+  }
+
+  function goToGame(username) {
+    RouletteDB.setCurrentUser(username);
+    window.location.href = 'Roulette_website.html';
+  }
+
+  document.getElementById('login-btn').addEventListener('click', () => {
+    const name = usernameInput.value.trim();
+    if (!name) {
+      showMessage('Bitte einen Benutzernamen eingeben.', 'error');
+      return;
+    }
+    if (!RouletteDB.userExists(name)) {
+      showMessage('Benutzer nicht gefunden. Neu erstellen?', 'error');
+      return;
+    }
+    goToGame(name);
+  });
+
+  document.getElementById('create-btn').addEventListener('click', () => {
+    const name = usernameInput.value.trim();
+    try {
+      RouletteDB.createUser(name);
+      showMessage('Benutzer erstellt. Weiter zum Spiel...', 'success');
+      goToGame(name);
+    } catch (err) {
+      showMessage(err.message, 'error');
+    }
+  });
+
+  usernameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('login-btn').click();
+  });
+</script>
+
+</body>
+</html>
